@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
 import { THEME_SCRIPT } from "@/components/planner/theme";
+import ServiceWorker from "@/components/planner/ServiceWorker";
 import "./globals.css";
 import "./planner.css";
 
@@ -10,6 +11,16 @@ const serif = Instrument_Serif({ variable: "--font-dl-display", subsets: ["latin
 export const metadata: Metadata = {
   title: "Dayline — your day on one calm screen",
   description: "A personal day planner: timeline, top three, focus timer, habits and notes.",
+  applicationName: "Dayline",
+  appleWebApp: { capable: true, title: "Dayline", statusBarStyle: "default" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-icon.png" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#3451e8",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -18,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`dl ${sans.variable} ${serif.variable}`} suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {children}
+        <ServiceWorker />
       </body>
     </html>
   );
