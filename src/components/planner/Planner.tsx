@@ -23,6 +23,7 @@ import NeedsAttention from "./NeedsAttention";
 import QuickCapture, { quickCapture } from "./QuickCapture";
 import { startLinks } from "./links";
 import { DayTimeline, FocusCard, HabitBoard, MoodCard, TasksCard, WeekCard } from "./widgets";
+import OtherPage from "./pages";
 
 export type View = "today" | "calendar" | "plans" | "health" | "money" | "family" | "library" | "journal";
 
@@ -258,16 +259,6 @@ function Today({ s, now, onCloseDay, go }: { s: DayState; now: Date; onCloseDay:
 }
 
 /** The other seven pages come with the full download. */
-function InDownload() {
-  return (
-    <div className="dl-card mx-auto mt-10 max-w-md p-8 text-center">
-      <p className="dl-display text-[34px] leading-none">In the full download</p>
-      <p className="mt-3 text-[14px] text-[var(--dl-ink-2)]">Calendar, Plans, Health, Money, Family, Library and Journal come with the Dayline download at smartduke.studio/templates/dayline.</p>
-      <a href="#today" className="dl-btn dl-btn-primary mt-5 inline-flex h-10">Back to Today</a>
-    </div>
-  );
-}
-
 export default function Planner() {
   const dark = useTheme() === "dark";
   const s = useDay();
@@ -440,7 +431,7 @@ export default function Planner() {
       <main className="dl-scroll relative min-w-0 flex-1 overflow-y-auto pb-24 md:pb-10">
         <div className="mx-auto max-w-[1180px] px-3 pt-3 sm:px-6 sm:pt-4">
           {view === "today" && <Today s={s} now={now} onCloseDay={() => setCloseOpen(true)} go={setView} />}
-          {view !== "today" && <InDownload />}
+          {view !== "today" && <OtherPage view={view} />}
         </div>
       </main>
 
