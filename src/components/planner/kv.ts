@@ -65,10 +65,10 @@ export function createStore<T>(key: string, seed: T) {
 /** Every store registers here so "Reset demo" can clear them all. */
 export const RESETTERS: (() => void)[] = [];
 /** Every store, by key, so backups and sync can read and replace them all. */
-export const STORES: { key: string; get: () => unknown; replace: (v: unknown) => void }[] = [];
+export const STORES: { key: string; get: () => unknown; replace: (v: unknown) => void; subscribe: (l: () => void) => () => void }[] = [];
 export function registerStore<T>(key: string, seed: T) {
   const s = createStore(key, seed);
   RESETTERS.push(s.reset);
-  STORES.push({ key, get: s.get, replace: (v) => s.update(() => ({ ...seed, ...(v as T) })) });
+  STORES.push({ key, get: s.get, replace: (v) => s.update(() => ({ ...seed, ...(v as T) })), subscribe: s.subscribe });
   return s;
 }

@@ -25,6 +25,8 @@ import { DayTimeline, FocusCard, HabitBoard, MoodCard, TasksCard, WeekCard } fro
 import OtherPage from "./pages";
 import DataSheet from "./DataSheet";
 import { startRollover } from "./rollover";
+import SyncPanel from "./SyncPanel";
+import { startSync } from "./sync";
 
 export type View = "today" | "calendar" | "plans" | "health" | "money" | "family" | "library" | "journal";
 
@@ -284,6 +286,7 @@ export default function Planner() {
   useEffect(() => {
     startRollover();
     startLinks();
+    startSync();
   }, []);
   const [dataOpen, setDataOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
@@ -487,7 +490,7 @@ export default function Planner() {
       <button onClick={quickAdd} aria-label="Quick add" className="fixed right-4 bottom-[136px] z-10 flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg md:hidden" style={{ background: "var(--dl-primary)" }}>
         <Plus className="h-5 w-5" strokeWidth={2.5} />
       </button>
-      <DataSheet open={dataOpen} onClose={() => setDataOpen(false)} />
+      <DataSheet open={dataOpen} onClose={() => setDataOpen(false)} extra={<SyncPanel />} />
       <CommandBar open={cmdOpen} setOpen={setCmdOpen} commands={commands} />
       <CloseDay open={closeOpen} onClose={() => setCloseOpen(false)} name={s.name} startMin={minutes} blocks={s.blocks} stats={stats} />
 
