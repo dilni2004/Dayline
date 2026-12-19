@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, CalendarDays, Cloud, CloudRain, CloudSnow, HeartPulse, House, Moon, MoonStar, Mountain, NotebookPen, PenLine, Plus, RotateCcw, Search, Sun, Sunrise, Sunset, SunMoon, Sparkles, Users, Wallet, X } from "lucide-react";
+import { BookOpen, CalendarDays, Database, Cloud, CloudRain, CloudSnow, HeartPulse, House, Moon, MoonStar, Mountain, NotebookPen, PenLine, Plus, Search, Sun, Sunrise, Sunset, SunMoon, Sparkles, Users, Wallet, X } from "lucide-react";
 import LiveFeed from "./LiveFeed";
 import DayDial from "./DayDial";
 import CommandBar, { type Command } from "./CommandBar";
@@ -13,8 +13,7 @@ import { CURRENCY, moneyStore, spentToday } from "./data/money";
 import { journalStore, journalSummary } from "./data/journal";
 import CloseDay, { type DayStat } from "./CloseDay";
 import { CountUp, RiseText, Ticker, burst, trail } from "./motion";
-import { TONE, fmt, resetDay, useDay, type DayState } from "./store";
-import { RESETTERS } from "./kv";
+import { TONE, fmt, useDay, type DayState } from "./store";
 import { toggleTheme, useTheme } from "./theme";
 import WeeklyReview, { weeklyReview } from "./WeeklyReview";
 import DayScene, { DAY_END, DAY_START, PHASE_HOUR, phaseFor, type Phase, type Weather } from "./DayScene";
@@ -24,6 +23,8 @@ import QuickCapture, { quickCapture } from "./QuickCapture";
 import { startLinks } from "./links";
 import { DayTimeline, FocusCard, HabitBoard, MoodCard, TasksCard, WeekCard } from "./widgets";
 import OtherPage from "./pages";
+import DataSheet from "./DataSheet";
+import { startRollover } from "./rollover";
 
 export type View = "today" | "calendar" | "plans" | "health" | "money" | "family" | "library" | "journal";
 
@@ -280,7 +281,11 @@ export default function Planner() {
     setViewState(v);
     document.querySelector("main")?.scrollTo({ top: 0 });
   };
-  useEffect(() => startLinks(), []);
+  useEffect(() => {
+    startRollover();
+    startLinks();
+  }, []);
+  const [dataOpen, setDataOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   // The notes column on wide screens can be hidden; the choice is remembered.
@@ -315,6 +320,7 @@ export default function Planner() {
     { id: "do-add", label: "Quick add anything", hint: "N", group: "Do" as const, Icon: Plus, run: () => quickCapture.open() },
     { id: "do-theme", label: dark ? "Light mode" : "Dark mode", prefixes: ["dark mode", "light mode"], group: "Do" as const, Icon: dark ? Sun : Moon, run: toggleTheme },
     { id: "do-review", label: "Start weekly review", group: "Do" as const, Icon: Sparkles, run: () => weeklyReview.open() },
+    { id: "do-data", label: "Your data: start fresh, backup, sync", prefixes: ["data", "backup", "fresh", "sync", "reset"], group: "Do" as const, Icon: Database, run: () => setDataOpen(true) },
   ];
   commands.push(
     { id: "close", label: "Close the day", group: "Do", Icon: MoonStar, run: () => setCloseOpen(true) },
@@ -414,8 +420,8 @@ export default function Planner() {
           <button onClick={toggleTheme} title={dark ? "Light mode" : "Dark mode"} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} className="flex h-11 w-11 items-center justify-center rounded-2xl text-[var(--dl-ink-3)] hover:bg-[var(--dl-surface-2)]">
             {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
           </button>
-          <button onClick={() => { resetDay(); RESETTERS.forEach((r) => r()); }} title="Reset demo day" aria-label="Reset demo day" className="flex h-11 w-11 items-center justify-center rounded-2xl text-[var(--dl-ink-3)] hover:bg-[var(--dl-surface-2)]">
-            <RotateCcw className="h-[18px] w-[18px]" />
+          <button onClick={() => setDataOpen(true)} title="Your data: start fresh, backup, sync" aria-label="Your data" className="flex h-11 w-11 items-center justify-center rounded-2xl text-[var(--dl-ink-3)] hover:bg-[var(--dl-surface-2)]">
+            <Database className="h-[18px] w-[18px]" />
           </button>
           <div className="relative mt-1" title={`${ready}% of today's list ticked`}>
             <svg width="44" height="44" className="-rotate-90" aria-hidden>
@@ -481,6 +487,7 @@ export default function Planner() {
       <button onClick={quickAdd} aria-label="Quick add" className="fixed right-4 bottom-[136px] z-10 flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg md:hidden" style={{ background: "var(--dl-primary)" }}>
         <Plus className="h-5 w-5" strokeWidth={2.5} />
       </button>
+      <DataSheet open={dataOpen} onClose={() => setDataOpen(false)} />
       <CommandBar open={cmdOpen} setOpen={setCmdOpen} commands={commands} />
       <CloseDay open={closeOpen} onClose={() => setCloseOpen(false)} name={s.name} startMin={minutes} blocks={s.blocks} stats={stats} />
 
