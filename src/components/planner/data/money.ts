@@ -53,6 +53,8 @@ export interface MoneyState {
   bills: Bill[];
   months: { m: string; spent: number }[]; // last 6 months, oldest first
   monthBudget: number;
+  /** This month's spending before today, by category. Missing = the demo base. */
+  monthBase?: Record<Cat, number>;
 }
 
 export const SEED: MoneyState = {
@@ -132,7 +134,7 @@ export function moneySummary(s: MoneyState, now = new Date()) {
 /** This month's spending by category: a demo base plus today's receipts. */
 export const MONTH_BASE: Record<Cat, number> = { food: 420, transport: 130, fun: 210, home: 640, health: 85, shopping: 180 };
 export function monthByCat(s: MoneyState) {
-  const out = { ...MONTH_BASE };
+  const out = { ...(s.monthBase ?? MONTH_BASE) };
   s.spends.forEach((x) => (out[x.cat] += x.amount));
   return out;
 }
